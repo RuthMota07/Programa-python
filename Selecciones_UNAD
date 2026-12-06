@@ -1,0 +1,505 @@
+
+# ==========================================
+# SISTEMA DE PEDIDOS - RESTAURANTE
+# PRODUCTOS, COMBOS Y PROMOCIONES
+# ==========================================
+
+
+# MATRIZ DE PRODUCTOS
+# [Nombre, Categoria, Precio]
+
+menu = [
+    ["Hamburguesa clasica", "Comidas rapidas", 25000],
+    ["Hamburguesa de pollo", "Comidas rapidas", 23000],
+    ["Hamburguesa doble", "Comidas rapidas", 32000],
+    ["Pizza personal", "Comidas rapidas", 28000],
+    ["Pizza familiar", "Comidas rapidas", 45000],
+    ["Perro caliente especial", "Comidas rapidas", 22000],
+    ["Alitas de pollo", "Comidas rapidas", 27000],
+    ["Sandwich especial", "Comidas rapidas", 24000],
+    ["Papas fritas", "Acompanamientos", 15000],
+    ["Aros de cebolla", "Acompanamientos", 13000],
+    ["Gaseosa", "Bebidas", 6000],
+    ["Limonada", "Bebidas", 8000],
+    ["Jugo natural", "Bebidas", 12000],
+    ["Ensalada", "Entradas", 18000],
+    ["Empanadas", "Entradas", 10000],
+    ["Helado", "Postres", 12000],
+    ["Torta de chocolate", "Postres", 16000],
+    ["Cafe", "Bebidas calientes", 9000],
+    ["Carne a la plancha", "Platos principales", 32000]
+]
+
+
+# ==========================================
+# MATRIZ DE COMBOS
+# [Nombre, Componentes, Precio]
+# ==========================================
+
+combos = [
+    ["Combo clasico", [
+        ("Hamburguesa clasica", 1),
+        ("Papas fritas", 1),
+        ("Gaseosa", 1)
+    ], 35000],
+
+    ["Combo de pollo", [
+        ("Hamburguesa de pollo", 1),
+        ("Aros de cebolla", 1),
+        ("Limonada", 1)
+    ], 34000],
+
+    ["Combo pizza", [
+        ("Pizza personal", 1),
+        ("Papas fritas", 1),
+        ("Gaseosa", 1)
+    ], 38000],
+
+    ["Combo perro caliente", [
+        ("Perro caliente especial", 1),
+        ("Papas fritas", 1),
+        ("Limonada", 1)
+    ], 32000],
+
+    ["Combo alitas", [
+        ("Alitas de pollo", 1),
+        ("Papas fritas", 1),
+        ("Gaseosa", 1)
+    ], 39000],
+
+    ["Combo familiar", [
+        ("Hamburguesa doble", 1),
+        ("Pizza personal", 1),
+        ("Gaseosa", 2),
+        ("Papas fritas", 1)
+    ], 65000]
+]
+
+
+# ==========================================
+# CONFIGURACION DE LA PROMOCION
+# ==========================================
+
+categoria_objetivo = "Comidas rapidas"
+umbral_precio = 20000
+descuento = 0.15
+
+
+# ==========================================
+# FUNCION PARA CALCULAR EL PRECIO FINAL
+# ==========================================
+
+def calcular_precio_final(categoria, precio_base):
+
+    if categoria == categoria_objetivo and precio_base > umbral_precio:
+
+        return round(precio_base * (1 - descuento))
+
+    return precio_base
+
+
+# ==========================================
+# FUNCION PARA EXPLICAR LA PROMOCION
+# ==========================================
+
+def explicar_promocion(categoria, precio_base):
+
+    if categoria != categoria_objetivo:
+
+        return "No aplica: categoria diferente."
+
+    elif precio_base <= umbral_precio:
+
+        return "No aplica: el precio no supera los $20.000."
+
+    return "Descuento del 15% aplicado."
+
+
+# ==========================================
+# FUNCION PARA FORMATEAR PRECIOS
+# ==========================================
+
+def formato_pesos(valor):
+
+    return "$" + format(valor, ",.0f").replace(",", ".")
+
+
+# ==========================================
+# UNIFICAR PRODUCTOS Y COMBOS
+# ==========================================
+
+# Cada opcion contiene:
+# [Tipo, Nombre, Categoria, Componentes, Precio]
+
+opciones = []
+
+for producto in menu:
+
+    opciones.append([
+        "PRODUCTO",
+        producto[0],
+        producto[1],
+        [],
+        producto[2]
+    ])
+
+for combo in combos:
+
+    opciones.append([
+        "COMBO",
+        combo[0],
+        categoria_objetivo,
+        combo[1],
+        combo[2]
+    ])
+
+
+# ==========================================
+# FUNCION PARA MOSTRAR EL MENU
+# ==========================================
+
+def mostrar_menu():
+
+    print("\n==========================================")
+    print("             MENU DEL RESTAURANTE")
+    print("==========================================")
+
+    print("\n-------------- PRODUCTOS ----------------")
+
+    for i, opcion in enumerate(opciones, start=1):
+
+        if opcion[0] == "PRODUCTO":
+
+            print(
+                f"{i}. {opcion[1]} - "
+                f"{formato_pesos(opcion[4])}"
+            )
+
+    print("\n---------------- COMBOS -----------------")
+
+    for i, opcion in enumerate(opciones, start=1):
+
+        if opcion[0] == "COMBO":
+
+            print(f"\n{i}. {opcion[1]}")
+            print("   Incluye:")
+
+            for nombre_componente, cantidad_componente in opcion[3]:
+
+                print(
+                    f"   - {cantidad_componente} x "
+                    f"{nombre_componente}"
+                )
+
+            print(
+                "   Precio del combo:",
+                formato_pesos(opcion[4])
+            )
+
+    print("\n==========================================")
+    print("PROMOCION: 15% de descuento en productos")
+    print("y combos de comidas rapidas con precio")
+    print("base superior a $20.000.")
+    print("==========================================")
+
+
+# ==========================================
+# LISTA PARA ALMACENAR EL PEDIDO
+# ==========================================
+
+# Cada elemento contiene:
+# [Indice de la opcion, Cantidad]
+
+pedido = []
+
+
+# ==========================================
+# INICIO DEL PROGRAMA
+# ==========================================
+
+print("==========================================")
+print("        BIENVENIDO AL RESTAURANTE")
+print("==========================================")
+
+# Mostrar el menu una sola vez
+
+mostrar_menu()
+
+print("\n==========================================")
+print("             REGISTRO DEL PEDIDO")
+print("==========================================")
+
+print("Ingrese el numero del producto o combo.")
+print("Escriba E para eliminar una seleccion.")
+print("Escriba 0 para finalizar el pedido.")
+
+
+# ==========================================
+# REGISTRO Y MODIFICACION DEL PEDIDO
+# ==========================================
+
+while True:
+
+    entrada = input("\nSeleccione una opcion: ").strip()
+
+    # --------------------------------------
+    # OPCION PARA ELIMINAR PRODUCTOS O COMBOS
+    # --------------------------------------
+
+    if entrada.upper() == "E":
+
+        if len(pedido) == 0:
+
+            print("\nNo hay productos en el pedido para eliminar.")
+
+        else:
+
+            print("\n==========================================")
+            print("           PRODUCTOS EN SU PEDIDO")
+            print("==========================================")
+
+            for i, elemento in enumerate(pedido, start=1):
+
+                opcion_pedida = opciones[elemento[0]]
+
+                print(
+                    f"{i}. {opcion_pedida[1]} "
+                    f"| Cantidad: {elemento[1]}"
+                )
+
+            try:
+
+                eliminar = int(
+                    input("\nIngrese el numero que desea eliminar: ")
+                )
+
+                if 1 <= eliminar <= len(pedido):
+
+                    eliminado = pedido.pop(eliminar - 1)
+
+                    nombre_eliminado = opciones[eliminado[0]][1]
+
+                    print(
+                        "\nSe elimino correctamente:",
+                        nombre_eliminado
+                    )
+
+                else:
+
+                    print(
+                        "Numero no valido. "
+                        "No se elimino ningun elemento."
+                    )
+
+            except ValueError:
+
+                print("Error: debe ingresar un numero valido.")
+
+        continue
+
+    # --------------------------------------
+    # FINALIZAR PEDIDO
+    # --------------------------------------
+
+    try:
+
+        seleccion = int(entrada)
+
+        if seleccion == 0:
+
+            break
+
+        # Validar la seleccion
+
+        if seleccion < 1 or seleccion > len(opciones):
+
+            print("Opcion no valida. Intente nuevamente.")
+            continue
+
+        # Solicitar cantidad
+
+        cantidad = int(input("Ingrese la cantidad: "))
+
+        if cantidad <= 0:
+
+            print("La cantidad debe ser mayor que cero.")
+            continue
+
+        indice = seleccion - 1
+
+        # Verificar si ya existe en el pedido
+
+        encontrado = False
+
+        for elemento in pedido:
+
+            if elemento[0] == indice:
+
+                elemento[1] += cantidad
+                encontrado = True
+                break
+
+        # Agregar una nueva seleccion
+
+        if not encontrado:
+
+            pedido.append([indice, cantidad])
+
+        print("\nProducto o combo agregado correctamente.")
+
+        # Mostrar resumen del pedido
+
+        print("\n========== PEDIDO ACTUAL ==========")
+
+        for elemento in pedido:
+
+            opcion_pedida = opciones[elemento[0]]
+
+            print(
+                "-",
+                opcion_pedida[1],
+                "| Cantidad:",
+                elemento[1]
+            )
+
+        print("===================================")
+
+    except ValueError:
+
+        print(
+            "Entrada no valida. "
+            "Ingrese un numero o la letra E."
+        )
+
+
+# ==========================================
+# GENERAR FACTURA
+# ==========================================
+
+if len(pedido) == 0:
+
+    print("\nNo se realizaron compras.")
+    print("Gracias por visitar nuestro restaurante.")
+
+else:
+
+    print("\n==========================================")
+    print("              FACTURA DE COMPRA")
+    print("==========================================")
+
+    subtotal_base = 0
+    total_pagar = 0
+    total_ahorrado = 0
+    total_unidades = 0
+
+    # Recorrer todos los elementos del pedido
+
+    for elemento in pedido:
+
+        indice = elemento[0]
+        cantidad = elemento[1]
+
+        tipo, nombre, categoria, componentes, precio_base = opciones[indice]
+
+        # Calcular precio con descuento
+
+        precio_final = calcular_precio_final(
+            categoria,
+            precio_base
+        )
+
+        # Calcular valores de la seleccion
+
+        total_base_producto = precio_base * cantidad
+        total_final_producto = precio_final * cantidad
+
+        ahorro = total_base_producto - total_final_producto
+
+        # Acumular valores de la factura
+
+        subtotal_base += total_base_producto
+        total_pagar += total_final_producto
+        total_ahorrado += ahorro
+        total_unidades += cantidad
+
+        # Mostrar informacion del producto o combo
+
+        print("\n------------------------------------------")
+
+        print("Tipo:", tipo)
+        print("Nombre:", nombre)
+        print("Cantidad:", cantidad)
+
+        print(
+            "Precio base unitario:",
+            formato_pesos(precio_base)
+        )
+
+        print(
+            "Precio final unitario:",
+            formato_pesos(precio_final)
+        )
+
+        print(
+            "Total de la seleccion:",
+            formato_pesos(total_final_producto)
+        )
+
+        print(
+            "Promocion:",
+            explicar_promocion(categoria, precio_base)
+        )
+
+        # Mostrar componentes cuando sea un combo
+
+        if tipo == "COMBO":
+
+            print("Componentes del combo:")
+
+            for nombre_componente, cantidad_componente in componentes:
+
+                print(
+                    f"- {cantidad_componente} x "
+                    f"{nombre_componente}"
+                )
+
+
+    # ======================================
+    # RESUMEN FINAL DE LA FACTURA
+    # ======================================
+
+    print("\n==========================================")
+    print("                RESUMEN DE PAGO")
+    print("==========================================")
+
+    print(
+        "Opciones diferentes compradas:",
+        len(pedido)
+    )
+
+    print(
+        "Unidades solicitadas:",
+        total_unidades
+    )
+
+    print(
+        "Subtotal sin descuentos:",
+        formato_pesos(subtotal_base)
+    )
+
+    print(
+        "Ahorro por promociones:",
+        formato_pesos(total_ahorrado)
+    )
+
+    print("------------------------------------------")
+
+    print(
+        "TOTAL A PAGAR:",
+        formato_pesos(total_pagar)
+    )
+
+    print("==========================================")
+
+    print("\nGracias por su compra.")
+    print("¡Esperamos que disfrute su pedido!")
